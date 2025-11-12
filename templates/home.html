@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    {% if not player_name %}
+    <h1 style="text-align: center;">Welcome to Rock Paper Scissors!</h1>
+    <p style="text-align: center; margin: 1rem 0;">Enter your username to start playing:</p>
+    
+    <form id="register-form" style="text-align: center;">
+        <input type="text" id="username" placeholder="Enter username" style="padding: 10px; width: 200px; margin: 10px;">
+        <button type="submit" class="btn">Start Playing</button>
+    </form>
+    {% else %}
+    <h1 style="text-align: center;">Welcome back, {{ player_name }}! 🎮</h1>
+    <div style="text-align: center; margin: 2rem 0;">
+        <a href="{{ url_for('play_game') }}" class="btn" style="font-size: 1.2em;">Play Game</a>
+    </div>
+    
+    {% if stats %}
+    <div style="text-align: center;">
+        <h3>Your Stats:</h3>
+        <p>Games: {{ stats.total_games }} | Wins: {{ stats.total_wins }} | Win Rate: {{ stats.win_rate }}%</p>
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+
+<script>
+document.getElementById('register-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    
+    if (username.length < 2) {
+        alert('Username must be at least 2 characters');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ username: username })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            window.location.href = "{{ url_for('play_game') }}";
+        } else {
+            alert(data.error);
+        }
+    } catch (error) {
+        alert('Error: ' + error);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rock Paper Scissors</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+        .container { 
+            max-width: 600px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 30px; 
+            border-radius: 15px; 
+            color: #333;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        .move-btn { 
+            padding: 20px; 
+            margin: 10px; 
+            font-size: 3em; 
+            background: #f8f9fa; 
+            border: 3px solid #e9ecef; 
+            border-radius: 15px; 
+            cursor: pointer; 
+        }
+        .move-btn:hover { background: #dee2e6; }
+        .result { 
+            margin: 20px 0; 
+            padding: 20px; 
+            border-radius: 10px; 
+            font-size: 1.2em;
+        }
+        .win { background: #d4edda; color: #155724; }
+        .lose { background: #f8d7da; color: #721c24; }
+        .draw { background: #fff3cd; color: #856404; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Rock Paper Scissors</h1>
+        <p>Choose your move:</p>
+        
+        <div>
+            <button class="move-btn" onclick="playGame('rock')">✊</button>
+            <button class="move-btn" onclick="playGame('paper')">✋</button>
+            <button class="move-btn" onclick="playGame('scissors')">✌️</button>
+        </div>
+        
+        <div id="result" class="result"></div>
+        
+        <div style="margin-top: 20px;">
+            <button onclick="resetGame()" style="padding: 10px 20px; background: #e53e3e; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                🔄 Reset
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let stats = {
+            total: 0,
+            wins: 0,
+            losses: 0,
+            draws: 0
+        };
+        
+        const moves = ['rock', 'paper', 'scissors'];
+        const emojis = {rock: '✊', paper: '✋', scissors: '✌️'};
+        
+        function playGame(playerMove) {
+            const computerMove = moves[Math.floor(Math.random() * 3)];
+            let result = '';
+            let message = '';
+            
+            if (playerMove === computerMove) {
+                result = 'draw';
+                message = "It's a draw! 🤝";
+                stats.draws++;
+            } else if (
+                (playerMove === 'rock' && computerMove === 'scissors') ||
+                (playerMove === 'paper' && computerMove === 'rock') ||
+                (playerMove === 'scissors' && computerMove === 'paper')
+            ) {
+                result = 'win';
+                message = "You win! 🎉";
+                stats.wins++;
+            } else {
+                result = 'lose';
+                message = "Computer wins! 🤖";
+                stats.losses++;
+            }
+            
+            stats.total++;
+            const winRate = stats.total > 0 ? Math.round((stats.wins / stats.total) * 100) : 0;
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `
+                <h3>${message}</h3>
+                <p>You: ${emojis[playerMove]} ${playerMove} vs Computer: ${emojis[computerMove]} ${computerMove}</p>
+                <p><strong>Stats:</strong> ${stats.wins} wins, ${stats.losses} losses, ${stats.draws} draws (${winRate}% win rate)</p>
+            `;
+            resultDiv.className = 'result ' + result;
+        }
+        
+        function resetGame() {
+            if (confirm('Reset game?')) {
+                stats = {total: 0, wins: 0, losses: 0, draws: 0};
+                document.getElementById('result').innerHTML = '';
+                document.getElementById('result').className = 'result';
+            }
+        }
+        
+        console.log('🎮 Game ready!');
+    </script>
+</body>
+</html>

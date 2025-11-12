@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - Advanced Rock Paper Scissors{% endblock %}
+
+{% block content %}
+<div class="profile-dashboard">
+    <!-- Header -->
+    <div class="card text-center">
+        <h1>👤 Player Profile</h1>
+        <p class="hero-subtitle" style="color: #718096;">Manage your settings and preferences</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem;">
+        <!-- Player Information -->
+        <div class="card">
+            <h2><i class="fas fa-user-circle"></i> Player Information</h2>
+            
+            <div class="player-details" style="margin-top: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: white;">
+                        {{ player_name[0]|upper }}
+                    </div>
+                    <div>
+                        <h3 style="margin: 0;">{{ player_name }}</h3>
+                        <p style="color: #718096; margin: 0.25rem 0 0 0;">Player since today</p>
+                    </div>
+                </div>
+                
+                <div class="stats-grid" style="margin-top: 1rem;">
+                    <div class="stat-card">
+                        <div class="stat-value">{{ stats.total_games or 0 }}</div>
+                        <div class="stat-label">Games Played</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ stats.win_rate or 0 }}%</div>
+                        <div class="stat-label">Win Rate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Preferences -->
+        <div class="card">
+            <h2><i class="fas fa-cog"></i> Game Preferences</h2>
+            
+            <form method="POST" action="{{ url_for('profile') }}">
+                <div class="form-group">
+                    <label class="form-label">Difficulty Level</label>
+                    <select name="difficulty" class="form-control">
+                        <option value="easy" {% if preferences.difficulty == 'easy' %}selected{% endif %}>Easy</option>
+                        <option value="medium" {% if preferences.difficulty == 'medium' or not preferences.difficulty %}selected{% endif %}>Medium</option>
+                        <option value="hard" {% if preferences.difficulty == 'hard' %}selected{% endif %}>Hard</option>
+                        <option value="extreme" {% if preferences.difficulty == 'extreme' %}selected{% endif %}>Extreme</option>
+                    </select>
+                    <small style="color: #718096;">Higher difficulties feature smarter AI opponents</small>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Theme</label>
+                    <select name="theme" class="form-control">
+                        <option value="default" {% if preferences.theme == 'default' or not preferences.theme %}selected{% endif %}>Default Theme</option>
+                        <option value="dark" {% if preferences.theme == 'dark' %}selected{% endif %}>Dark Theme</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <div class="form-check">
+                        <input type="checkbox" name="sound_enabled" id="sound_enabled" class="form-check-input" 
+                               {% if preferences.sound_enabled %}checked{% endif %}>
+                        <label for="sound_enabled" class="form-check-label">Enable Sound Effects</label>
+                    </div>
+                    
+                    <div class="form-check">
+                        <input type="checkbox" name="animations_enabled" id="animations_enabled" class="form-check-input" 
+                               {% if preferences.animations_enabled %}checked{% endif %}>
+                        <label for="animations_enabled" class="form-check-label">Enable Animations</label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-save"></i> Save Preferences
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="card" style="border-left: 4px solid #f56565;">
+        <h2 style="color: #f56565;"><i class="fas fa-exclamation-triangle"></i> Danger Zone</h2>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h4 style="margin: 0 0 0.5rem 0;">Reset Game Data</h4>
+                <p style="margin: 0; color: #718096;">This will clear all your statistics and game history. This action cannot be undone.</p>
+            </div>
+            
+            <button class="btn btn-danger" onclick="showResetConfirmation()">
+                <i class="fas fa-trash"></i> Reset All Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card">
+        <h2><i class="fas fa-rocket"></i> Quick Actions</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+            <a href="{{ url_for('play_game') }}" class="btn btn-primary">
+                <i class="fas fa-play"></i> Play Game
+            </a>
+            <a href="{{ url_for('statistics') }}" class="btn btn-secondary">
+                <i class="fas fa-chart-bar"></i> View Statistics
+            </a>
+            <a href="{{ url_for('logout') }}" class="btn btn-warning">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+function showResetConfirmation() {
+    if (confirm('Are you sure you want to reset all your game data? This will delete all your statistics and cannot be undone!')) {
+        // In a real implementation, you would make an API call to reset data
+        alert('This feature would reset your data in a production environment.');
+    }
+}
+
+// Theme preview
+document.querySelector('select[name="theme"]').addEventListener('change', function() {
+    if (this.value === 'dark') {
+        document.body.style.filter = 'invert(1) hue-rotate(180deg)';
+    } else {
+        document.body.style.filter = 'none';
+    }
+});
+
+// Remove theme preview when leaving page
+window.addEventListener('beforeunload', function() {
+    document.body.style.filter = 'none';
+});
+</script>
+
+<style>
+@media (max-width: 768px) {
+    .profile-dashboard > div {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

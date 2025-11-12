@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h1 style="text-align: center;">Play Rock Paper Scissors</h1>
+    <p style="text-align: center;">Welcome, {{ player_name }}!</p>
+    
+    <div style="text-align: center; margin: 2rem 0;">
+        <h3>Choose your move:</h3>
+        <div>
+            <button class="move-btn" onclick="playGame('rock')">✊ Rock</button>
+            <button class="move-btn" onclick="playGame('paper')">✋ Paper</button>
+            <button class="move-btn" onclick="playGame('scissors')">✌️ Scissors</button>
+        </div>
+    </div>
+
+    <div id="result" style="display: none; text-align: center; margin: 2rem 0; padding: 1rem; background: #f9f9f9; border-radius: 8px;">
+        <h3>Round Result</h3>
+        <div id="result-content"></div>
+    </div>
+
+    <div style="text-align: center; margin: 2rem 0;">
+        <h3>Statistics</h3>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1rem 0;">
+            <div>Total Rounds: <strong id="total">{{ stats.total_games }}</strong></div>
+            <div>Your Wins: <strong id="wins">{{ stats.total_wins }}</strong></div>
+            <div>Computer Wins: <strong id="losses">{{ stats.total_losses }}</strong></div>
+            <div>Draws: <strong id="draws">{{ stats.total_draws }}</strong></div>
+        </div>
+        <div>Win Rate: <strong id="win-rate">{{ stats.win_rate }}</strong>%</div>
+    </div>
+
+    <div style="text-align: center;">
+        <button onclick="resetGame()" class="btn" style="background: #ff6b6b;">New Session</button>
+    </div>
+</div>
+
+<script>
+async function playGame(move) {
+    try {
+        const response = await fetch('/play/round', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ move: move, difficulty: 'medium', game_mode: 'classic' })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            showResult(data);
+            updateStats(data.stats);
+        } else {
+            alert(data.error);
+        }
+    } catch (error) {
+        alert('Network error: ' + error);
+    }
+}
+
+function showResult(data) {
+    const result = data.round_result;
+    const resultsDiv = document.getElementById('result');
+    const contentDiv = document.getElementById('result-content');
+    
+    contentDiv.innerHTML = `
+        <p>You chose: ${result.player_emoji} ${result.player_move}</p>
+        <p>Computer chose: ${result.computer_emoji} ${result.computer_move}</p>
+        <h4 style="color: ${result.result === 'win' ? 'green' : result.result === 'lose' ? 'red' : 'orange'}">
+            ${result.message}
+        </h4>
+    `;
+    
+    resultsDiv.style.display = 'block';
+}
+
+function updateStats(stats) {
+    document.getElementById('total').textContent = stats.total_games;
+    document.getElementById('wins').textContent = stats.total_wins;
+    document.getElementById('losses').textContent = stats.total_losses;
+    document.getElementById('draws').textContent = stats.total_draws;
+    document.getElementById('win-rate').textContent = stats.win_rate;
+}
+
+async function resetGame() {
+    try {
+        const response = await fetch('/new-session', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            document.getElementById('result').style.display = 'none';
+            alert('New session started!');
+        }
+    } catch (error) {
+        alert('Network error: ' + error);
+    }
+}
+</script>
+{% endblock %}

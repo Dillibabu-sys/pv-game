@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h1 style="text-align: center;">Game Statistics</h1>
+    
+    <div style="text-align: center; margin: 2rem 0;">
+        <h3>Overall Performance</h3>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1rem 0;">
+            <div>Total Games: <strong>{{ stats.total_games }}</strong></div>
+            <div>Wins: <strong>{{ stats.total_wins }}</strong></div>
+            <div>Losses: <strong>{{ stats.total_losses }}</strong></div>
+            <div>Draws: <strong>{{ stats.total_draws }}</strong></div>
+        </div>
+        <div style="font-size: 1.2em;">Win Rate: <strong>{{ stats.win_rate }}%</strong></div>
+    </div>
+    
+    <div style="text-align: center;">
+        <a href="{{ url_for('play_game') }}" class="btn">Back to Game</a>
+    </div>
+</div>
+{% endblock %}

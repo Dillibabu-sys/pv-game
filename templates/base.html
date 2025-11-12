@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Rock Paper Scissors{% endblock %}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            color: #333;
+        }
+        .navbar { background: white; padding: 1rem; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; }
+        .nav-links { display: flex; gap: 1rem; }
+        .nav-link { text-decoration: none; color: #333; padding: 0.5rem 1rem; }
+        .nav-link:hover { background: #f0f0f0; border-radius: 4px; }
+        .container { max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+        .card { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .btn { 
+            display: inline-block; 
+            padding: 10px 20px; 
+            background: #4CAF50; 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 5px; 
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover { background: #45a049; }
+        .move-btn { 
+            padding: 20px; 
+            margin: 10px; 
+            font-size: 2em; 
+            background: #f0f0f0; 
+            border: none; 
+            border-radius: 10px; 
+            cursor: pointer; 
+        }
+        .move-btn:hover { background: #ddd; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h2>🎮 RPS Game</h2>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('play_game') }}" class="nav-link">Play</a>
+                <a href="{{ url_for('statistics') }}" class="nav-link">Statistics</a>
+                {% if session.player_name %}
+                <a href="{{ url_for('logout') }}" class="nav-link">Logout ({{ session.player_name }})</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% block content %}
+        {% endblock %}
+    </div>
+</body>
+</html>
